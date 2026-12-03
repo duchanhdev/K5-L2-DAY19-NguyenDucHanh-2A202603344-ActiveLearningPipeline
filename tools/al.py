@@ -94,7 +94,11 @@ def load_prelabels(batch, names):
 def make_batch(batch):
     names = batch_names(batch)
     saved = ROOT / "labels" / f"{batch}.xml"
-    boxes = load_prelabels(batch, names) if batch not in ("test", "round0") else {}
+    boxes = {}
+    # Dùng nhãn gợi ý nếu có (prelabels/<batch>.xml). Với test và round0, nếu chưa có
+    # file này thì trang gán nhãn vẫn mở bình thường, chỉ không có box gợi ý.
+    if (ROOT / "prelabels" / f"{batch}.xml").is_file():
+        boxes = load_prelabels(batch, names)
     imported = read_xml(saved) if saved.is_file() else {}
     boxes.update({name: saved_boxes for name, (_, saved_boxes) in imported.items()})
     reviewed = {name for name, (done, _) in imported.items() if done}
